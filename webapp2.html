@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#15151a">
+    <title>Clutch City: Read the Defense</title>
+    <style>
+        :root {
+            font-family: Arial, sans-serif;
+            color: #f7f4f2;
+            background: #17171c;
+            font-synthesis: none;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 28px 16px;
+            background: radial-gradient(circle at top, #542035, #17171c 55%);
+        }
+        button { font: inherit; }
+        .game {
+            width: min(100%, 760px);
+            margin: 0 auto;
+            padding: clamp(22px, 5vw, 42px);
+            border: 1px solid #39343a;
+            border-radius: 20px;
+            background: #222126;
+            box-shadow: 0 20px 60px #0007;
+        }
+        header { text-align: center; }
+        .eyebrow { margin: 0 0 8px; color: #ff9bb4; font-size: .75rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }
+        h1 { margin: 0; font-size: clamp(2rem, 7vw, 3.7rem); letter-spacing: -.05em; }
+        h1 span { color: #ff496e; }
+        .intro { max-width: 530px; margin: 12px auto 24px; color: #c9c3c8; line-height: 1.6; }
+        .score-row { display: flex; justify-content: center; gap: 12px; margin: 22px 0; }
+        .score-box { min-width: 118px; padding: 12px 18px; border: 1px solid #474048; border-radius: 12px; background: #2c292f; text-align: center; }
+        .score-box span { display: block; color: #c9c3c8; font-size: .72rem; font-weight: 700; letter-spacing: .1em; }
+        .score-box strong { display: block; margin-top: 4px; color: #fff; font-size: 2rem; }
+        .versus { align-self: center; color: #aaa1a8; font-size: .75rem; font-weight: 700; }
+        .status-line { display: flex; justify-content: space-between; gap: 10px; margin: 0 0 8px; color: #c9c3c8; font-size: .85rem; }
+        progress { width: 100%; height: 10px; margin-bottom: 20px; accent-color: #e31b54; }
+        .defense-card { padding: 18px; border: 1px solid #5a3743; border-radius: 14px; background: #30262c; }
+        .defense-card h2 { margin: 0 0 6px; font-size: 1.2rem; }
+        .defense-card p { margin: 0; color: #ded6dc; line-height: 1.55; }
+        .hint { color: #ffb8ca !important; font-size: .9rem; }
+        .plays-title { margin: 24px 0 12px; font-size: 1rem; }
+        .plays { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+        .play-button { min-height: 120px; padding: 14px 10px; border: 1px solid #524952; border-radius: 12px; background: #302d33; color: #fff; cursor: pointer; text-align: left; transition: transform .15s, border-color .15s, background .15s; }
+        .play-button:hover { transform: translateY(-3px); border-color: #ff6687; background: #3b3038; }
+        .play-button:focus-visible, .reset:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+        .play-button strong { display: block; margin-bottom: 8px; color: #ff9bb4; font-size: 1rem; }
+        .play-button span { display: block; color: #d0c9cf; font-size: .82rem; line-height: 1.45; }
+        .play-button:disabled { opacity: .5; cursor: default; transform: none; }
+        .result { min-height: 58px; margin: 18px 0 0; color: #fff; font-weight: 700; line-height: 1.55; }
+        .streak { color: #ffbd66; }
+        .reset { display: block; margin: 6px auto 0; padding: 10px 18px; border: 0; border-radius: 20px; background: #e31b54; color: #fff; font-weight: 700; cursor: pointer; }
+        .reset:hover { background: #ff386e; }
+        .rules { margin: 20px 0 0; color: #a9a1a8; font-size: .8rem; line-height: 1.55; text-align: center; }
+        .back-link { display: block; margin-top: 22px; color: #ff9bb4; text-align: center; text-decoration: none; }
+        .back-link:hover { text-decoration: underline; }
+        noscript { display: block; margin-top: 16px; color: #ffbd66; text-align: center; }
+        @media (max-width: 560px) {
+            .plays { grid-template-columns: 1fr; }
+            .play-button { min-height: auto; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+        }
+    </style>
+</head>
+<body>
+    <main class="game">
+        <header>
+            <p class="eyebrow">Clutch City · Basketball strategy</p>
+            <h1>Read the <span>Defense</span></h1>
+            <p class="intro">The Rockets have six possessions to score 11 points. Read the defense, call the right play, and keep the streak alive. Three good reads in a row earn a bonus point.</p>
+        </header>
+
+        <section aria-label="Game score">
+            <div class="score-row">
+                <div class="score-box"><span>ROCKETS</span><strong id="score">0</strong></div>
+                <span class="versus" aria-hidden="true">TARGET</span>
+                <div class="score-box"><span>TO WIN</span><strong>11</strong></div>
+            </div>
+            <div class="status-line"><span id="possession-label">Possession 1 of 6</span><span class="streak" id="streak-label">Read streak: 0</span></div>
+            <progress id="progress" value="0" max="6" aria-label="Possessions used"></progress>
+        </section>
+
+        <section class="defense-card" aria-live="polite" aria-atomic="true">
+            <p class="eyebrow">What the defense is doing</p>
+            <h2 id="defense-name">Loading defense…</h2>
+            <p id="defense-clue"></p>
+            <p class="hint" id="defense-hint"></p>
+        </section>
+
+        <h2 class="plays-title">Call a play</h2>
+        <div class="plays" aria-label="Available basketball plays">
+            <button class="play-button" type="button" data-play="drive">
+                <strong>Drive &amp; Kick</strong><span>Attack the lane, then pass to an open shooter. Worth 3 points.</span>
+            </button>
+            <button class="play-button" type="button" data-play="slip">
+                <strong>Slip Screen</strong><span>Send the screener to the basket when defenders switch. Worth 2 points.</span>
+            </button>
+            <button class="play-button" type="button" data-play="backdoor">
+                <strong>Backdoor Cut</strong><span>Cut behind a defender who is overplaying the pass. Worth 2 points.</span>
+            </button>
+        </div>
+
+        <p class="result" id="result" aria-live="polite">Pick a play to start the game.</p>
+        <button class="reset" id="reset" type="button">New game</button>
+        <p class="rules">Read the clue above the plays. The matching play has a better chance to score.</p>
+        <a class="back-link" href="fromscratch.html">← Back to the Rockets page</a>
+        <noscript>This game needs JavaScript enabled to play.</noscript>
+    </main>
+
+    <script>
+        (() => {
+            const defenses = [
+                { name: 'They packed the paint', clue: 'Two defenders are waiting near the basket, leaving space outside.', hint: 'Try moving the ball out to an open shooter.', counter: 'drive' },
+                { name: 'They switched everything', clue: 'The defenders are trading assignments whenever a screen comes.', hint: 'A quick slip to the basket can catch them off guard.', counter: 'slip' },
+                { name: 'They are overplaying the pass', clue: 'The defender is leaning toward the ball and watching the passing lane.', hint: 'Cut behind the defender toward the hoop.', counter: 'backdoor' }
+            ];
+            const plays = {
+                drive: { name: 'Drive & Kick', points: 3 },
+                slip: { name: 'Slip Screen', points: 2 },
+                backdoor: { name: 'Backdoor Cut', points: 2 }
+            };
+            const maxPossessions = 6;
+            const target = 11;
+            let score = 0;
+            let possessions = 0;
+            let readStreak = 0;
+            let currentDefense;
+            let previousDefense = -1;
+            let gameOver = false;
+
+            const scoreEl = document.querySelector('#score');
+            const possessionEl = document.querySelector('#possession-label');
+            const streakEl = document.querySelector('#streak-label');
+            const progressEl = document.querySelector('#progress');
+            const defenseNameEl = document.querySelector('#defense-name');
+            const defenseClueEl = document.querySelector('#defense-clue');
+            const defenseHintEl = document.querySelector('#defense-hint');
+            const resultEl = document.querySelector('#result');
+            const playButtons = [...document.querySelectorAll('.play-button')];
+
+            function showDefense() {
+                let index;
+                do {
+                    index = Math.floor(Math.random() * defenses.length);
+                } while (index === previousDefense);
+                previousDefense = index;
+                currentDefense = defenses[index];
+                defenseNameEl.textContent = currentDefense.name;
+                defenseClueEl.textContent = currentDefense.clue;
+                defenseHintEl.textContent = currentDefense.hint;
+            }
+
+            function updateScoreboard() {
+                scoreEl.textContent = score;
+                possessionEl.textContent = gameOver ? `Final score: ${score} points` : `Possession ${possessions + 1} of ${maxPossessions}`;
+                streakEl.textContent = `Read streak: ${readStreak}`;
+                progressEl.value = possessions;
+            }
+
+            function finishGame(won) {
+                gameOver = true;
+                playButtons.forEach(button => { button.disabled = true; });
+                resultEl.textContent = won
+                    ? `🚀 You did it! The Rockets scored ${score} and won the game!`
+                    : `The buzzer sounds! The Rockets scored ${score}. Try new plays and go for 11!`;
+                updateScoreboard();
+            }
+
+            function takePossession(playKey) {
+                if (gameOver) return;
+
+                const play = plays[playKey];
+                const correctRead = currentDefense.counter === playKey;
+                const madeShot = Math.random() < (correctRead ? 0.82 : 0.42);
+                let points = 0;
+                let message;
+
+                possessions += 1;
+                if (correctRead) {
+                    readStreak += 1;
+                    if (madeShot) {
+                        points = play.points;
+                        message = `Great read! ${play.name} works and the Rockets score ${points}.`;
+                        if (readStreak % 3 === 0) {
+                            points += 1;
+                            message += ' Three straight reads earn a bonus point!';
+                        }
+                    } else {
+                        message = `Right play, but the shot rims out. No points this time.`;
+                    }
+                } else {
+                    readStreak = 0;
+                    message = madeShot
+                        ? `The play works, but the defense read it. The Rockets score ${play.points}.`
+                        : `The defense stops the ${play.name}. No points this time.`;
+                    if (madeShot) points = play.points;
+                }
+
+                score += points;
+                resultEl.textContent = message;
+                updateScoreboard();
+
+                if (score >= target) {
+                    finishGame(true);
+                } else if (possessions >= maxPossessions) {
+                    finishGame(false);
+                } else {
+                    showDefense();
+                }
+            }
+
+            playButtons.forEach(button => {
+                button.addEventListener('click', () => takePossession(button.dataset.play));
+            });
+
+            document.querySelector('#reset').addEventListener('click', () => {
+                score = 0;
+                possessions = 0;
+                readStreak = 0;
+                previousDefense = -1;
+                gameOver = false;
+                playButtons.forEach(button => { button.disabled = false; });
+                resultEl.textContent = 'Pick a play to start the game.';
+                updateScoreboard();
+                showDefense();
+            });
+
+            showDefense();
+        })();
+    </script>
+</body>
+</html>
