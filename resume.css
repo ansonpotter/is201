@@ -1,0 +1,44 @@
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+
+.hero-contact { margin: 1rem 0 0; font-size: 1rem; font-weight: 400; }
+.hero-contact a { color: rgba(255,255,255,.92); text-decoration: none; }
+.hero-contact a:hover { text-decoration: underline; }
+.resume-main { padding: 1.5rem 0 3.5rem; }
+.resume-content { max-width: 850px; margin: 0 auto; }
+.resume-section { padding: 2.3rem 0 1.6rem; border-bottom: 1px solid #e5e5e5; scroll-margin-top: 5rem; }
+.resume-section:last-child { border-bottom: 0; }
+.resume-section h2 { margin: 0 0 1.5rem; font-size: 1.8rem; }
+.section-kicker { margin: 0 0 .35rem; color: #6c63a8; font: 700 .72rem/1.4 "Open Sans", sans-serif; letter-spacing: .13em; text-transform: uppercase; }
+.entry-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.resume-entry { margin: 0 0 2rem; }
+.resume-entry:last-child { margin-bottom: 0; }
+.resume-entry h3, .skill-card h3 { margin: 0 0 .3rem; color: #282538; font: 700 1.12rem/1.35 "Open Sans", sans-serif; }
+.entry-place { margin: 0; color: #656273; font-size: .94rem; }
+.entry-place span { padding: 0 .2rem; color: #a39fb1; }
+.entry-date { flex: 0 0 auto; margin: .15rem 0 0; color: #6c63a8; font: 700 .83rem/1.5 "Open Sans", sans-serif; text-align: right; }
+.resume-entry ul, .skill-card ul { margin: .8rem 0 0; padding-left: 1.2rem; }
+.resume-entry li, .skill-card li { margin: .38rem 0; color: #575564; line-height: 1.65; }
+.detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .1rem 1.5rem; margin-top: 1rem; }
+.detail-grid p, .skill-card p { margin: .38rem 0; color: #575564; line-height: 1.6; }
+.detail-grid strong, .skill-card strong { color: #302d3b; }
+.skills-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 1.2rem; }
+.skill-card { padding: 1.25rem 1.35rem; border: 1px solid #eceaf1; border-radius: 12px; background: #fbfaff; }
+.skill-card ul { margin-top: .55rem; }
+footer a { color: inherit; }
+
+@media (max-width: 600px) {
+    .resume-main { padding-top: .3rem; }
+    .resume-section { padding: 1.8rem 0 1.3rem; }
+    .entry-heading { display: block; }
+    .entry-date { margin-top: .35rem; text-align: left; }
+    .detail-grid, .skills-grid { grid-template-columns: 1fr; gap: .75rem; }
+    .hero-contact { font-size: .84rem; }
+}
+
+@media print {
+    #mainNav, footer { display: none !important; }
+    .masthead { min-height: 0 !important; padding: 2rem 0 !important; print-color-adjust: exact; }
+    .resume-main { padding: 0; }
+    .resume-section { break-inside: avoid; }
+    html { scroll-behavior: auto; }
+}
